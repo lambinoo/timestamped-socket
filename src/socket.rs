@@ -9,18 +9,18 @@ use crate::{
     raw_socket::RawSocket,
 };
 
-#[cfg(not(any(target_os = "linux", target_os = "freebsd", target_os = "macos")))]
+#[cfg(not(any(target_os = "linux", any(target_os = "freebsd", target_os = "nto", target_os = "qnx"), target_os = "macos")))]
 mod fallback;
-#[cfg(target_os = "freebsd")]
+#[cfg(any(target_os = "freebsd", target_os = "nto", target_os = "qnx"))]
 mod freebsd;
 #[cfg(target_os = "linux")]
 mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
 
-#[cfg(not(any(target_os = "linux", target_os = "freebsd", target_os = "macos")))]
+#[cfg(not(any(target_os = "linux", any(target_os = "freebsd", target_os = "nto", target_os = "qnx"), target_os = "macos")))]
 use self::fallback::*;
-#[cfg(target_os = "freebsd")]
+#[cfg(any(target_os = "freebsd", target_os = "nto", target_os = "qnx"))]
 use self::freebsd::*;
 #[cfg(target_os = "linux")]
 pub use self::linux::*;

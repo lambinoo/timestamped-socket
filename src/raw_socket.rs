@@ -12,7 +12,7 @@ use crate::{
     },
 };
 
-#[cfg(target_os = "freebsd")]
+#[cfg(any(target_os = "freebsd", target_os = "nto", target_os = "qnx"))]
 mod freebsd;
 #[cfg(target_os = "linux")]
 mod linux;

@@ -71,7 +71,7 @@ pub(crate) enum ControlMessage {
 
 #[cfg(target_os = "linux")]
 const SCM_TIMESTAMP_NS: libc::c_int = libc::SCM_TIMESTAMPNS;
-#[cfg(target_os = "freebsd")]
+#[cfg(any(target_os = "freebsd", target_os = "nto", target_os = "qnx"))]
 const SCM_TIMESTAMP_NS: libc::c_int = libc::SCM_REALTIME;
 
 #[cfg(target_os = "linux")]
@@ -125,7 +125,7 @@ impl Iterator for ControlMessageIterator<'_> {
                 ControlMessage::Timestamping { software, hardware }
             }
 
-            #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+            #[cfg(any(target_os = "linux", any(target_os = "freebsd", target_os = "nto", target_os = "qnx")))]
             (libc::SOL_SOCKET, SCM_TIMESTAMP_NS) => {
                 // Safety:
                 // current_msg was constructed from a pointer that pointed to a valid control message.

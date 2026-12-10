@@ -12,14 +12,14 @@ mod linux;
 pub use linux::{lookup_phc, ChangeDetector};
 
 // NOTE: this detection logic is not sharable with macos!
-#[cfg(target_os = "freebsd")]
+#[cfg(any(target_os = "freebsd", target_os = "nto", target_os = "qnx"))]
 mod freebsd;
-#[cfg(target_os = "freebsd")]
+#[cfg(any(target_os = "freebsd", target_os = "nto", target_os = "qnx"))]
 pub use freebsd::{lookup_phc, ChangeDetector};
 
-#[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
+#[cfg(not(any(target_os = "linux", any(target_os = "freebsd", target_os = "nto", target_os = "qnx"))))]
 mod fallback;
-#[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
+#[cfg(not(any(target_os = "linux", any(target_os = "freebsd", target_os = "nto", target_os = "qnx"))))]
 pub use fallback::{lookup_phc, ChangeDetector};
 
 pub fn interfaces() -> std::io::Result<HashMap<InterfaceName, InterfaceData>> {
@@ -154,7 +154,7 @@ impl Iterator for InterfaceIterator {
             None
         };
 
-        #[cfg(any(target_os = "freebsd", target_os = "macos"))]
+        #[cfg(any(any(target_os = "freebsd", target_os = "nto", target_os = "qnx"), target_os = "macos"))]
         let mac = if family == Some(libc::AF_LINK as _) {
             // Safety: getifaddrs ensures that, if an address is present, it is valid. A valid address
             // of type AF_LINK is always reinterpret castable to sockaddr_ll, and we know an address
@@ -207,7 +207,7 @@ impl InterfaceName {
         bytes: *b"lo\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
     };
 
-    #[cfg(all(test, any(target_os = "freebsd", target_os = "macos")))]
+    #[cfg(all(test, any(any(target_os = "freebsd", target_os = "nto", target_os = "qnx"), target_os = "macos")))]
     pub const LOOPBACK: Self = Self {
         bytes: *b"lo0\0\0\0\0\0\0\0\0\0\0\0\0\0",
     };
