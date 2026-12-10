@@ -17,9 +17,15 @@ mod freebsd;
 #[cfg(any(target_os = "freebsd", target_os = "nto", target_os = "qnx"))]
 pub use freebsd::{lookup_phc, ChangeDetector};
 
-#[cfg(not(any(target_os = "linux", any(target_os = "freebsd", target_os = "nto", target_os = "qnx"))))]
+#[cfg(not(any(
+    target_os = "linux",
+    any(target_os = "freebsd", target_os = "nto", target_os = "qnx")
+)))]
 mod fallback;
-#[cfg(not(any(target_os = "linux", any(target_os = "freebsd", target_os = "nto", target_os = "qnx"))))]
+#[cfg(not(any(
+    target_os = "linux",
+    any(target_os = "freebsd", target_os = "nto", target_os = "qnx")
+)))]
 pub use fallback::{lookup_phc, ChangeDetector};
 
 pub fn interfaces() -> std::io::Result<HashMap<InterfaceName, InterfaceData>> {
@@ -154,7 +160,10 @@ impl Iterator for InterfaceIterator {
             None
         };
 
-        #[cfg(any(any(target_os = "freebsd", target_os = "nto", target_os = "qnx"), target_os = "macos"))]
+        #[cfg(any(
+            any(target_os = "freebsd", target_os = "nto", target_os = "qnx"),
+            target_os = "macos"
+        ))]
         let mac = if family == Some(libc::AF_LINK as _) {
             // Safety: getifaddrs ensures that, if an address is present, it is valid. A valid address
             // of type AF_LINK is always reinterpret castable to sockaddr_ll, and we know an address
@@ -207,7 +216,13 @@ impl InterfaceName {
         bytes: *b"lo\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
     };
 
-    #[cfg(all(test, any(any(target_os = "freebsd", target_os = "nto", target_os = "qnx"), target_os = "macos")))]
+    #[cfg(all(
+        test,
+        any(
+            any(target_os = "freebsd", target_os = "nto", target_os = "qnx"),
+            target_os = "macos"
+        )
+    ))]
     pub const LOOPBACK: Self = Self {
         bytes: *b"lo0\0\0\0\0\0\0\0\0\0\0\0\0\0",
     };
@@ -247,6 +262,14 @@ impl InterfaceName {
             Some(interface) => Ok(Some(interface.name)),
             None => Ok(None),
         }
+    }
+
+    #[cfg(any(target_os = "freebsd", target_os = "qnx", target_os = "nto"))]
+    pub(crate) fn local_addrs(self) -> std::io::Result<impl Iterator<Item = SocketAddr>> {
+        Ok(InterfaceIterator::new()?
+            .filter(move |entry| entry.name == self)
+            .filter_map(|entry| entry.socket_addr)
+            .filter(|addr| !addr.ip().is_unspecified() && !addr.ip().is_multicast()))
     }
 
     pub fn get_index(&self) -> Option<libc::c_uint> {

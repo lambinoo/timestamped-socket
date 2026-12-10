@@ -125,7 +125,10 @@ impl Iterator for ControlMessageIterator<'_> {
                 ControlMessage::Timestamping { software, hardware }
             }
 
-            #[cfg(any(target_os = "linux", any(target_os = "freebsd", target_os = "nto", target_os = "qnx")))]
+            #[cfg(any(
+                target_os = "linux",
+                any(target_os = "freebsd", target_os = "nto", target_os = "qnx")
+            ))]
             (libc::SOL_SOCKET, SCM_TIMESTAMP_NS) => {
                 // Safety:
                 // current_msg was constructed from a pointer that pointed to a valid control message.

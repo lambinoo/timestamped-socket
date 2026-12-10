@@ -12,7 +12,7 @@ rust-version = "1.88"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-libc = "0.2.145"
+libc = "0.2.191"
 tokio = { version = "1.29.1", features = ["net", "time"] }
 tracing = { version = "0.1.37", default-features = false, features = ["std", "log"] }
 serde = { version = "1.0.145", features = ["derive"], optional = true }
@@ -22,3 +22,10 @@ tokio = { version = "1.32.0", features = ["full"] }
 
 [features]
 default = ["serde"]
+
+[patch.crates-io]
+libc = { git = "https://github.com/lambinoo/libc.git", rev = "16b97537615eb295b7058b0deada0fd99c20c411", version = "0.2.191" }
+socket2 = { git = "https://github.com/rust-lang/socket2.git", rev = "14f6c392981c49a252d6dd34a2e4c86c601dfb2d", version = "0.6.5" }
+mio = { git = "https://github.com/lambinoo/mio.git", rev = "3dc07bc73026f35a421ebe11afbab22ac0a117ee", version = "1.2.5" }
+tokio = { git = "https://github.com/lambinoo/tokio.git", rev = "e68cdfd134c61828a322abe08e19fc1e1470627c", version = "1.54.1" }
+

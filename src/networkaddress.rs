@@ -11,7 +11,13 @@ use self::sealed::{PrivateToken, SealedMC, SealedNA};
 pub use self::linux::*;
 
 #[cfg(target_os = "linux")]
+pub use self::linux::*;
+
+#[cfg(target_os = "linux")]
 mod linux;
+
+#[cfg(any(target_os = "freebsd", target_os = "nto", target_os = "qnx"))]
+mod freebsd;
 
 pub(crate) mod sealed {
     // Seal to ensure NetworkAddress can't be implemented outside our crate

@@ -9,7 +9,11 @@ use crate::{
     raw_socket::RawSocket,
 };
 
-#[cfg(not(any(target_os = "linux", any(target_os = "freebsd", target_os = "nto", target_os = "qnx"), target_os = "macos")))]
+#[cfg(not(any(
+    target_os = "linux",
+    any(target_os = "freebsd", target_os = "nto", target_os = "qnx"),
+    target_os = "macos"
+)))]
 mod fallback;
 #[cfg(any(target_os = "freebsd", target_os = "nto", target_os = "qnx"))]
 mod freebsd;
@@ -18,10 +22,14 @@ mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
 
-#[cfg(not(any(target_os = "linux", any(target_os = "freebsd", target_os = "nto", target_os = "qnx"), target_os = "macos")))]
+#[cfg(not(any(
+    target_os = "linux",
+    any(target_os = "freebsd", target_os = "nto", target_os = "qnx"),
+    target_os = "macos"
+)))]
 use self::fallback::*;
 #[cfg(any(target_os = "freebsd", target_os = "nto", target_os = "qnx"))]
-use self::freebsd::*;
+pub use self::freebsd::*;
 #[cfg(target_os = "linux")]
 pub use self::linux::*;
 #[cfg(target_os = "macos")]
@@ -246,6 +254,11 @@ impl<A: NetworkAddress> Socket<A, Connected> {
 }
 
 impl<A: MulticastJoinable, S> Socket<A, S> {
+    /// Joins the multicast group on `interface`. The port in `addr` is ignored.
+    ///
+    /// On FreeBSD and QNX, use [`open_ip`] with a wildcard address of the
+    /// group's IP family and the desired port to receive multicast traffic.
+    /// The interface UDP openers bind to a unicast address on these platforms.
     pub fn join_multicast(&self, addr: A, interface: InterfaceName) -> std::io::Result<()> {
         addr.join_multicast(self.socket.get_ref().as_raw_fd(), interface, PrivateToken)
     }
@@ -259,11 +272,20 @@ pub fn open_ip(
     addr: SocketAddr,
     timestamping: GeneralTimestampMode,
 ) -> std::io::Result<Socket<SocketAddr, Open>> {
-    // Setup the socket
-    let socket = match addr {
-        SocketAddr::V4(_) => RawSocket::open(libc::PF_INET, libc::SOCK_DGRAM, libc::IPPROTO_UDP),
-        SocketAddr::V6(_) => RawSocket::open(libc::PF_INET6, libc::SOCK_DGRAM, libc::IPPROTO_UDP),
-    }?;
+    let domain = if addr.is_ipv4() {
+        libc::PF_INET
+    } else {
+        libc::PF_INET6
+    };
+    open_udp_socket(domain, addr, timestamping)
+}
+
+fn open_udp_socket<A: NetworkAddress>(
+    domain: libc::c_int,
+    addr: A,
+    timestamping: GeneralTimestampMode,
+) -> std::io::Result<Socket<A, Open>> {
+    let socket = RawSocket::open(domain, libc::SOCK_DGRAM, libc::IPPROTO_UDP)?;
     socket.bind(addr.to_sockaddr(PrivateToken))?;
     socket.set_nonblocking(true)?;
     configure_timestamping(&socket, None, timestamping.into(), None)?;
